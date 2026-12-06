@@ -2,110 +2,128 @@
 
 ## Incident Overview
 
-A user reported being unable to access the internal company portal due to a network connectivity issue.
+A user reported being unable to access email, the company intranet, or websites after connecting their laptop to a docking station at a shared workstation.
 
 ## Step 1: Review the Reported Incident
 
-Reviewed the incident to identify the affected service and understand the reported connectivity issue before making changes to the workstation.
+Reviewed the incident to understand the circumstances surrounding the connectivity failure.
 
-![DHCP Incident Report](01-DHCP-Incident-Report.png)
+The user reported that the monitors were functioning and the network cable was connected, but network resources remained inaccessible.
+
+![Incident Report](01-DHCP-Incident-Report.png)
 
 ## Step 2: Investigate the Connectivity Failure
 
-Examined the reported connectivity failure to establish a baseline before performing network diagnostics.
+Reviewed the browser error and Windows network connection status.
 
-Establishing a baseline helps determine whether subsequent troubleshooting actions successfully address the original issue.
+The browser displayed the following error:
+
+`DNS_PROBE_FINISHED_NXDOMAIN`
+
+Windows also displayed an unidentified network with no internet access.
+
+Although the browser reported a DNS-related error, the network connection status indicated that further investigation of the underlying network configuration was necessary.
 
 ![Connectivity Failure](02-DHCP-Connectivity-Failure.png)
 
 ## Step 3: Examine the Network Configuration
 
-Opened Windows Command Prompt and executed the following command:
+Opened Windows Command Prompt and executed:
 
 ```cmd
 ipconfig /all
 ```
 
-This command displays detailed network adapter information, including IP addresses, subnet masks, default gateways, DNS servers, and DHCP configuration.
+This command displays detailed network adapter and TCP/IP configuration information.
 
-The following configuration was observed:
+The following settings were observed:
 
+- Hostname: NL-LPT-PIPA
+- DNS suffix: northline.corp
 - DHCP enabled: Yes
+- Autoconfiguration enabled: Yes
 - IPv4 address: 169.254.23.11
 - Subnet mask: 255.255.0.0
 - Default gateway: Not assigned
 
 The 169.254.x.x address indicated that the workstation was using Automatic Private IP Addressing (APIPA).
 
-Windows assigns an APIPA address when a DHCP-enabled network adapter cannot obtain an IP address from a DHCP server.
+APIPA allows Windows to assign itself a link-local IP address when it cannot obtain an address from a DHCP server.
 
-Without a valid corporate network configuration and default gateway, the workstation could not communicate normally with the required network resources.
+The APIPA address and missing default gateway indicated that the workstation had not obtained the required corporate network configuration.
 
 ![Initial Network Diagnostics](03-DHCP-Initial-Network-Diagnostics.png)
 
-## Step 4: Release and Renew the DHCP Lease
+## Step 4: Restore the DHCP Configuration
 
-Executed the following commands:
+Executed the following commands, as documented in the incident resolution notes:
 
 ```cmd
 ipconfig /release
 ipconfig /renew
 ```
 
-The release command releases the current DHCP configuration, while the renew command requests a new configuration from the DHCP server.
+The release command releases the current DHCP configuration, while the renew command requests a new DHCP lease.
 
-Following the renewal, the workstation received the following network configuration:
+The workstation successfully obtained the following configuration:
 
 - IPv4 address: 10.20.14.88
 - Subnet mask: 255.255.255.0
 - Default gateway: 10.20.14.1
 
-The new configuration confirmed that the workstation had successfully obtained a valid DHCP lease.
+This restored the workstation's corporate network configuration without manually assigning a static IP address.
 
-## Step 5: Verify Network Configuration and Connectivity
+## Step 5: Verify Network Connectivity
 
-Executed the following command:
+Executed the following commands:
 
 ```cmd
 ping 10.20.14.88
+ping 10.20.14.1
 ```
 
-The results showed:
+The first command targeted the workstation's own IP address to verify local TCP/IP responsiveness.
+
+The second command targeted the default gateway to verify that the workstation could communicate with its local gateway.
+
+Both tests returned the following results:
 
 - Packets sent: 4
 - Packets received: 4
 - Packets lost: 0
 - Packet loss: 0%
+- Minimum response time: 3 ms
+- Maximum response time: 4 ms
+- Average response time: 3 ms
 
-Because this command targeted the workstation's own IP address, it verified local TCP/IP responsiveness rather than connectivity to an external network device.
+Successful communication with the default gateway confirmed local network reachability.
 
-The internal company portal was subsequently accessed successfully through the web browser, confirming that the originally reported service was accessible.
-
-![DHCP Lease Recovery](04-DHCP-Lease-Recovery.png)
+![Network Connectivity Verification](04-DHCP-Lease-Recovery.png)
 
 ## Step 6: Document the Resolution
 
-Documented the initial network configuration, identified DHCP lease issue, corrective actions, and successful restoration of internal portal access in the incident resolution notes.
+Verified restored access to the internal company portal and documented the initial network configuration, DHCP lease recovery commands, and corrective results in the incident resolution notes.
 
 ![Resolution Notes](05-DHCP-Resolution-Notes.png)
 
 ## Resolution Summary
 
-The workstation was using an APIPA address instead of a valid corporate network configuration. Releasing and renewing the DHCP lease restored the appropriate IP address, subnet mask, and default gateway.
+The workstation failed to obtain a valid DHCP configuration and assigned itself an APIPA address.
 
-Successful access to the internal company portal confirmed that the reported connectivity issue was resolved.
+Releasing and renewing the DHCP lease restored the appropriate IP address, subnet mask, and default gateway.
+
+Successful ping tests confirmed local TCP/IP responsiveness and default gateway reachability. Access to the internal company portal was also restored.
 
 ## Technical Skills Demonstrated
 
 - Windows network troubleshooting
 - TCP/IP configuration analysis
 - IPv4 addressing
-- Subnet mask identification
 - APIPA identification
 - DHCP lease recovery
-- Default gateway identification
+- Default gateway verification
+- ICMP connectivity testing
 - Command-line diagnostics
-- Connectivity verification
 - Incident resolution documentation
 
 ## Tools Used
@@ -113,5 +131,6 @@ Successful access to the internal company portal confirmed that the reported con
 - Windows Command Prompt
 - ipconfig
 - ping
+- Windows network settings
 - Web browser
 - SysDesks simulated enterprise support environment
