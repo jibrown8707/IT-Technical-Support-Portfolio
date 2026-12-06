@@ -47,7 +47,7 @@ The public DNS server could not resolve the internal employee portal.
 
 This explained why public websites were accessible while the internal corporate resource was unavailable.
 
-![Wireless Network Investigation](02-Wireless-Network-Investigation.png)
+![Wireless Network Investigation](02-Wireless-Network-Diagnostics.png)
 
 ## Step 4: Select the Corporate Wireless Profile
 
@@ -83,7 +83,7 @@ Comparing the original and updated results confirmed that internal DNS resolutio
 
 I documented and saved the resolution notes in the service desk ticket, including the incorrect wireless network, failed DNS lookup, corrective action, and successful DNS verification.
 
-![Wireless Connectivity Resolution](04-Wireless-Connectivity-Resolution.png)
+![Wireless Connectivity Resolution](04-Wireless-Connectivity-Resolution-Notes.png)
 
 ## Resolution Summary
 
